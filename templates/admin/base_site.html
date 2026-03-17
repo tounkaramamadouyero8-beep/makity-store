@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+  <a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a>
+  {% if new_orders_count %}
+      <a class="order-badge" href="/admin/ecom/order/" title="{{ new_orders_count }} nouvelles commandes">
+        <span class="badge">{{ new_orders_count }}</span>
+        <span class="badge-label">nouvelle(s)</span>
+      </a>
+  {% endif %}
+</h1>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .order-badge {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 1rem;
+      padding: 0.15rem 0.5rem;
+      background: #f44336;
+      color: #fff;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .order-badge .badge {
+      font-weight: bold;
+      margin-right: 0.35rem;
+    }
+    .order-badge:hover {
+      background: #d32f2f;
+    }
+  </style>
+{% endblock %}

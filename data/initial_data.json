@@ -1,0 +1,125 @@
+{
+  "categories": [
+    {
+      "name": "Électronique",
+      "slug": "electronique",
+      "description": "Produits électroniques et informatique"
+    },
+    {
+      "name": "Vêtements",
+      "slug": "vetements",
+      "description": "Vêtements pour hommes et femmes"
+    },
+    {
+      "name": "Accessoires",
+      "slug": "accessoires",
+      "description": "Accessoires de mode et d'électronique"
+    },
+    {
+      "name": "Livres",
+      "slug": "livres",
+      "description": "Livres et ebooks"
+    },
+    {
+      "name": "Sports",
+      "slug": "sports",
+      "description": "Équipement sportif et fitness"
+    }
+  ],
+  "products": [
+    {
+      "name": "Laptop Pro 15",
+      "category": "Électronique",
+      "price": 999.99,
+      "old_price": 1299.99,
+      "quantity": 50,
+      "description": "Laptop haute performance avec processeur Intel Core i7, 16GB RAM, SSD 512GB",
+      "short_description": "Laptop haute performance",
+      "is_featured": true
+    },
+    {
+      "name": "Smartphone XL",
+      "category": "Électronique",
+      "price": 799.99,
+      "old_price": 999.99,
+      "quantity": 100,
+      "description": "Smartphone avec écran AMOLED 6.8\", caméra 108MP, batterie 5000mAh",
+      "short_description": "Smartphone haut de gamme",
+      "is_featured": true
+    },
+    {
+      "name": "Montre Connectée",
+      "category": "Accessoires",
+      "price": 299.99,
+      "quantity": 75,
+      "description": "Montre connectée avec suivi santé complet, GPS, ECG",
+      "short_description": "Montre intelligente",
+      "is_featured": false
+    },
+    {
+      "name": "T-Shirt Casual",
+      "category": "Vêtements",
+      "price": 29.99,
+      "quantity": 200,
+      "description": "T-shirt confortable en coton 100% avec design premium",
+      "short_description": "T-shirt casual",
+      "is_featured": false
+    },
+    {
+      "name": "Jeans Premium",
+      "category": "Vêtements",
+      "price": 79.99,
+      "old_price": 99.99,
+      "quantity": 150,
+      "description": "Jeans premium avec coupe moderne et tissu durable",
+      "short_description": "Jeans de qualité",
+      "is_featured": false
+    },
+    {
+      "name": "Sac à Dos",
+      "category": "Accessoires",
+      "price": 49.99,
+      "quantity": 100,
+      "description": "Sac à dos ergonomique avec compartiments multiples et ports USB",
+      "short_description": "Sac à dos pratique",
+      "is_featured": false
+    },
+    {
+      "name": "Python pour Débutants",
+      "category": "Livres",
+      "price": 34.99,
+      "quantity": 50,
+      "description": "Guide complet pour apprendre la programmation Python avec des exemples pratiques",
+      "short_description": "Livre de programmation",
+      "is_featured": false
+    },
+    {
+      "name": "Haltères Réglables",
+      "category": "Sports",
+      "price": 199.99,
+      "quantity": 30,
+      "description": "Haltères réglables de 2kg à 20kg avec système de blocage sécurisé",
+      "short_description": "Équipement fitness",
+      "is_featured": true
+    },
+    {
+      "name": "Chaussures de Course",
+      "category": "Sports",
+      "price": 129.99,
+      "old_price": 159.99,
+      "quantity": 80,
+      "description": "Chaussures de course légères avec amorti optimal",
+      "short_description": "Chaussures de sport",
+      "is_featured": false
+    },
+    {
+      "name": "Bracelet Connecté",
+      "category": "Accessoires",
+      "price": 149.99,
+      "quantity": 120,
+      "description": "Bracelet de suivi fitness avec capteurs avancés",
+      "short_description": "Bracelet fitness",
+      "is_featured": false
+    }
+  ]
+}

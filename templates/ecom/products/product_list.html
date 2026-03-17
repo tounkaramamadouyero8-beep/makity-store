@@ -1,0 +1,292 @@
+{% extends 'ecom/base.html' %}
+{% load static %}
+
+{% block title %}Produits - MaKity Store{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar Filtres -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-filter"></i> Filtres</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Recherche -->
+                    <form method="GET" action="{% url 'ecom:products' %}" class="mb-4">
+                        <div class="input-group">
+                            <input type="text" name="q" class="form-control" placeholder="Rechercher..." value="{{ search_query }}">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Catégories -->
+                    <h6 class="mb-3">Catégories</h6>
+                    <div class="list-group mb-4">
+                        <a href="{% url 'ecom:products' %}" class="list-group-item list-group-item-action {% if not request.resolver_match.kwargs.category_slug %}active{% endif %}">
+                            Tous les produits
+                        </a>
+                        {% for category in categories %}
+                        <a href="{% url 'ecom:category-products' category.slug %}" 
+                           class="list-group-item list-group-item-action {% if request.resolver_match.kwargs.category_slug == category.slug %}active{% endif %}">
+                            {{ category.name }} ({{ category.products.count }})
+                        </a>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Prix -->
+                    <h6 class="mb-3">Plage de prix</h6>
+                    <form method="GET" action="{% url 'ecom:products' %}" class="mb-4">
+                        <div class="row g-2">
+                            <div class="col">
+                                <input type="number" name="min_price" class="form-control form-control-sm" placeholder="Min" min="0">
+                            </div>
+                            <div class="col">
+                                <input type="number" name="max_price" class="form-control form-control-sm" placeholder="Max" min="0">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary mt-2 w-100">Filtrer</button>
+                    </form>
+
+                    <!-- Tri -->
+                    <h6 class="mb-3">Tri</h6>
+                    <form method="GET">
+                        <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Plus récent</option>
+                            <option value="price" {% if sort_by == 'price' %}selected{% endif %}>Prix: croissant</option>
+                            <option value="-price" {% if sort_by == '-price' %}selected{% endif %}>Prix: décroissant</option>
+                            <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Note: croissant</option>
+                            <option value="-rating" {% if sort_by == '-rating' %}selected{% endif %}>Note: décroissant</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des produits -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>
+                    {% if search_query %}
+                        Résultats pour "{{ search_query }}"
+                    {% elif request.resolver_match.kwargs.category_slug %}
+                        Catégorie
+                    {% else %}
+                        Tous les produits
+                    {% endif %}
+                </h3>
+                <span class="text-muted">{{ page_obj.paginator.count }} produit{{ page_obj.paginator.count|pluralize }}</span>
+            </div>
+
+            {% if products %}
+                <div class="row g-4">
+                    {% for product in products %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card h-100 product-card">
+                            {% if product.get_discount_percentage > 0 %}
+                                <div class="badge bg-danger position-absolute top-0 end-0 m-2" style="z-index: 10;">
+                                    -{{ product.get_discount_percentage }}%
+                                </div>
+                            {% endif %}
+                            
+                            {% if product.stock_status == 'out_of_stock' %}
+                                <div class="badge bg-secondary position-absolute top-0 start-0 m-2" style="z-index: 10;">
+                                    Rupture de stock
+                                </div>
+                            {% elif product.stock_status == 'low_stock' %}
+                                <div class="badge bg-warning text-dark position-absolute top-0 start-0 m-2" style="z-index: 10;">
+                                    Stock faible
+                                </div>
+                            {% endif %}
+
+                            <div class="position-relative overflow-hidden" style="height: 250px;">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" class="card-img-top h-100 w-100 object-fit-cover" alt="{{ product.name }}">
+                                {% else %}
+                                    <div class="h-100 w-100 bg-light d-flex align-items-center justify-content-center">
+                                        <i class="fas fa-image text-secondary" style="font-size: 48px;"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="card-body">
+                                <a href="{% url 'ecom:product-detail' product.slug %}" class="text-decoration-none">
+                                    <h5 class="card-title text-dark">{{ product.name|truncatewords:5 }}</h5>
+                                </a>
+                                <p class="card-text text-muted small">{{ product.short_description|truncatewords:8 }}</p>
+                                
+                                <div class="mb-3">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <span class="ms-1 small">{{ product.rating }} ({{ product.reviews_count }})</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        {% if product.old_price %}
+                                            <span class="text-muted text-decoration-line-through small">{{ product.old_price }}gnf</span><br>
+                                        {% endif %}
+                                        <h6 class="fw-bold mb-0 text-primary">{{ product.price }}gnf</h6>
+                                    </div>
+                                </div>
+
+                            <div class="d-grid gap-2 mt-3">
+                                {% if product.stock_status != 'out_of_stock' %}
+                                <a href="{% url 'ecom:product-detail' product.slug %}" class="btn btn-outline-dark btn-sm">
+                                   <i class="fas fa-eye"></i> Voir le produit
+                                </a>
+ 
+                                <button class="btn btn-primary btn-sm add-to-cart-btn w-100" 
+                                    data-product-id="{{ product.id }}" 
+                                    data-url="{% url 'ecom:add-to-cart' product.id %}">
+                                    <i class="fas fa-shopping-cart"></i> Ajouter au panier
+                                </button>
+    {% else %}
+        <button class="btn btn-secondary btn-sm" disabled>Rupture de stock</button>
+    {% endif %}
+</div>    
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">Première</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Dernière</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-search"></i> Aucun produit trouvé. Essayez d'affiner votre recherche.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% block extra_js %}
+<style>
+    .cart-badge-animate {
+        animation: pulse-cart 0.5s ease-in-out;
+    }
+    
+    @keyframes pulse-cart {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+    }
+</style>
+<script>
+if (!window.cartInitialized) {
+    window.cartInitialized = true;
+    
+    document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = this.dataset.url;
+            const btn = this;
+
+            // Désactiver le bouton pendant la requête
+            btn.disabled = true;
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'quantity=1'
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Réponse:', data);
+                if (data.status === 'success') {
+                    // Mettre à jour le badge du panier en haut
+                    const cartLink = document.querySelector('a[href*="cart"]');
+                    if (cartLink) {
+                        let badge = cartLink.querySelector('.badge');
+                        
+                        if (!badge) {
+                            // Créer le badge s'il n'existe pas
+                            badge = document.createElement('span');
+                            badge.className = 'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger badge-cart';
+                            cartLink.appendChild(badge);
+                        }
+                        
+                        // Mettre à jour le nombre
+                        badge.textContent = data.cart_count;
+                        badge.style.display = 'inline-block';
+                        
+                        // Animation
+                        badge.classList.remove('cart-badge-animate');
+                        void badge.offsetWidth; // Forcer le reflow
+                        badge.classList.add('cart-badge-animate');
+                    }
+
+                    // Animation du bouton
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-check"></i> Ajouté!';
+                    btn.classList.add('btn-success');
+                    btn.classList.remove('btn-primary');
+
+                    setTimeout(() => {
+                        btn.innerHTML = originalHTML;
+                        btn.classList.remove('btn-success');
+                        btn.classList.add('btn-primary');
+                        btn.disabled = false;
+                    }, 1000);
+                } else {
+                    alert('Erreur: ' + (data.message || 'Impossible d\'ajouter le produit'));
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion. Êtes-vous connecté?');
+                btn.disabled = false;
+            });
+        });
+    });
+}
+</script>
+{% endblock %}
+{% endblock %}

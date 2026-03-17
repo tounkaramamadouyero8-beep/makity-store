@@ -1,0 +1,284 @@
+{% extends 'ecom/base.html' %}
+{% load static %}
+
+{% block title %}Accueil - MaKity Store{% endblock %}
+
+{% block content %}
+<style>
+    /* Custom Modern Styles */
+    .hero-glass {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        padding: 2rem;
+    }
+    .category-card {
+        transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+        cursor: pointer;
+    }
+    .category-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+    }
+    .product-card {
+        border: none;
+        border-radius: 12px;
+        transition: transform 0.3s ease;
+        overflow: hidden;
+    }
+    .product-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+    }
+    .img-zoom-container {
+        overflow: hidden;
+        position: relative;
+    }
+    .img-zoom-container img {
+        transition: transform 0.5s ease;
+    }
+    .product-card:hover .img-zoom-container img {
+        transform: scale(1.1);
+    }
+    .btn-cart-float {
+        border-radius: 50px;
+        padding: 8px 15px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .price-tag {
+        color: #232f3e;
+        font-size: 1.25rem;
+        font-weight: 800;
+    }
+</style>
+
+<section class="position-relative py-5 overflow-hidden" 
+         style="min-height: 500px; display: flex; align-items: center; 
+         {% if site_images.hero_banner %}background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{ site_images.hero_banner.image.url }}') center/cover;{% else %}background: linear-gradient(135deg, #232f3e 0%, #007185 100%);{% endif %}">
+    <div class="container position-relative z-index-2">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-white">
+                <div class="hero-glass">
+                    <span class="badge rounded-pill bg-warning text-dark mb-3 px-3 py-2 fw-bold">✨ EXCLUSIVITÉ MAKITY</span>
+                    <h1 class="display-3 fw-extrabold mb-3">
+                        {% if site_images.hero_banner and site_images.hero_banner.title %}{{ site_images.hero_banner.title }}{% else %}bienvenue,dans achat en ligne.{% endif %}
+                    </h1>
+                    <p class="lead opacity-90 mb-4">
+                        {% if site_images.hero_banner and site_images.hero_banner.alt_text %}{{ site_images.hero_banner.alt_text }}{% else %}Découvrez notre collection premium avec livraison express à travers toute la Guinée.{% endif %}
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="{% url 'ecom:products' %}" class="btn btn-warning btn-lg px-4 fw-bold shadow"> Acheter Now</a>
+                        <a href="{% url 'ecom:contact' %}" class="btn btn-outline-light btn-lg px-4">Besoin d'aide ?</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block text-center">
+                <img src="{% static 'ecom/img/hero-side.png' %}" class="img-fluid floating-anim" style="max-height: 400px;" onerror="this.style.display='none'">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container text-center">
+        <h6 class="text-primary fw-bold text-uppercase">Explorer</h6>
+        <h2 class="display-6 fw-bold mb-5">Nos Catégories</h2>
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-6 col-md-3">
+                <a href="{% url 'ecom:category-products' category.slug %}" class="text-decoration-none">
+                    <div class="card h-100 border-0 shadow-sm category-card p-3">
+                        <div class="mx-auto mb-3 rounded-circle overflow-hidden shadow" style="width: 100px; height: 100px; border: 3px solid #f8f9fa;">
+                            {% if category.image %}
+                                <img src="{{ category.image.url }}" class="w-100 h-100 object-fit-cover">
+                            {% else %}
+                                <div class="bg-light w-100 h-100 d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-th-large text-muted fs-2"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">{{ category.name }}</h6>
+                        <span class="badge bg-light text-muted rounded-pill">{{ category.products.count }} articles</span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Coups de Coeur ❤️</h2>
+                <p class="text-muted">Les articles les plus demandés cette semaine</p>
+            </div>
+            <a href="{% url 'ecom:products' %}" class="btn btn-link text-primary fw-bold text-decoration-none">Voir tout →</a>
+        </div>
+        
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card h-100 product-card shadow-sm">
+                    <div class="img-zoom-container">
+                        {% if product.get_discount_percentage > 0 %}
+                            <span class="badge bg-danger position-absolute top-0 start-0 m-2 z-index-2">-{{ product.get_discount_percentage }}%</span>
+                        {% endif %}
+                        <a href="{% url 'ecom:product-detail' product.slug %}">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" class="card-img-top" style="height: 250px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                                    <i class="fas fa-image fa-3x text-light"></i>
+                                </div>
+                            {% endif %}
+                        </a>
+                    </div>
+                    <div class="card-body p-3">
+                        <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">{{ product.category.name }}</small>
+                        <h6 class="card-title fw-bold mb-1 text-truncate">{{ product.name }}</h6>
+                        <div class="text-warning mb-2" style="font-size: 0.8rem;">
+                            <i class="fas fa-star"></i> {{ product.rating }} <span class="text-muted">({{ product.reviews_count }})</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div>
+                                <span class="price-tag">{{ product.price }} <small style="font-size: 0.6em;">GNF</small></span>
+                                {% if product.old_price %}
+                                <br><small class="text-muted text-decoration-line-through">{{ product.old_price }}</small>
+                                {% endif %}
+                            </div>
+                            <button class="btn btn-primary btn-cart-float add-to-cart-btn"
+                                data-url="{% url 'ecom:add-to-cart' product.id %}">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-5 border-top border-bottom bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="d-flex align-items-center p-3">
+                    <div class="rounded-circle bg-white shadow-sm p-3 me-3">
+                        <i class="fas fa-truck text-primary fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0">Livraison Express</h6>
+                        <small class="text-muted">Rapide partout en Guinée</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="d-flex align-items-center p-3">
+                    <div class="rounded-circle bg-white shadow-sm p-3 me-3">
+                        <i class="fas fa-lock text-primary fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0">Paiement 100% Sûr</h6>
+                        <small class="text-muted">Orange Money & Cash</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="d-flex align-items-center p-3">
+                    <div class="rounded-circle bg-white shadow-sm p-3 me-3">
+                        <i class="fas fa-headset text-primary fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0">Support 24/7</h6>
+                        <small class="text-muted">Une équipe à votre écoute</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+if (!window.cartInitialized) {
+    window.cartInitialized = true;
+    
+    document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = this.dataset.url;
+            const btn = this;
+
+            // Désactiver le bouton pendant la requête
+            btn.disabled = true;
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'quantity=1'
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Réponse:', data);
+                if (data.status === 'success') {
+                    // Mettre à jour le badge du panier en haut
+                    const cartLink = document.querySelector('a[href*="cart"]');
+                    if (cartLink) {
+                        let badge = cartLink.querySelector('.badge');
+                        
+                        if (!badge) {
+                            // Créer le badge s'il n'existe pas
+                            badge = document.createElement('span');
+                            badge.className = 'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger badge-cart';
+                            cartLink.appendChild(badge);
+                        }
+                        
+                        // Mettre à jour le nombre
+                        badge.textContent = data.cart_count;
+                        badge.style.display = 'inline-block';
+                        
+                        // Animation
+                        badge.classList.remove('cart-badge-animate');
+                        void badge.offsetWidth; // Forcer le reflow
+                        badge.classList.add('cart-badge-animate');
+                    }
+
+                    // Animation du bouton
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-check"></i> Ajouté!';
+                    btn.classList.add('btn-success');
+                    btn.classList.remove('btn-primary');
+
+                    setTimeout(() => {
+                        btn.innerHTML = originalHTML;
+                        btn.classList.remove('btn-success');
+                        btn.classList.add('btn-primary');
+                        btn.disabled = false;
+                    }, 1000);
+                } else {
+                    alert('Erreur: ' + (data.message || 'Impossible d\'ajouter le produit'));
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion. Êtes-vous connecté?');
+                btn.disabled = false;
+            });
+        });
+    });
+}
+</script>
+{% endblock %}

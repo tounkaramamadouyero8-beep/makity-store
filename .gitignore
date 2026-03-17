@@ -1,0 +1,45 @@
+# Environnement
+env/
+.venv/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Django
+*.py[cod]
+__pycache__/
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.db
+*.sqlite3
+db.sqlite3-journal
+/media
+/staticfiles
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environnement
+.env
+.env.local
+
+# Logs
+*.log
+logs/
+
+# Cache
+.pytest_cache/
+.coverage
+
+# OS
+Thumbs.db
+.DS_Store

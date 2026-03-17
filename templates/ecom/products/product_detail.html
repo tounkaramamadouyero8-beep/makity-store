@@ -1,0 +1,254 @@
+{% extends 'ecom/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - MaKity Store{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'ecom:home' %}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'ecom:products' %}">Produits</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'ecom:category-products' product.category.slug %}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Images -->
+        <div class="col-lg-5 mb-4">
+            <div class="sticky-top" style="top: 100px;">
+                <div class="mb-3">
+                    {% if product.image %}
+                        <img id="mainImage" src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded" style="max-height: 500px; object-fit: cover; width: 100%;">
+                    {% else %}
+                        <div id="mainImage" class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 500px;">
+                            <i class="fas fa-image text-secondary" style="font-size: 120px;"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                {% if product.images.all or product.image %}
+                <div class="d-flex gap-2 overflow-auto">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-thumbnail cursor-pointer" style="width: 80px; height: 80px; object-fit: cover;" onclick="changeMainImage(this.src)">
+                    {% endif %}
+                    {% for image in product.images.all %}
+                    <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" class="img-thumbnail cursor-pointer" style="width: 80px; height: 80px; object-fit: cover;" onclick="changeMainImage(this.src)">
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Détails du produit -->
+        <div class="col-lg-7">
+            {% if product.get_discount_percentage > 0 %}
+            <div class="badge bg-danger mb-2">-{{ product.get_discount_percentage }}% DE RÉDUCTION</div>
+            {% endif %}
+
+            <h1 class="mb-2">{{ product.name }}</h1>
+
+            <!-- Évaluation -->
+            <div class="mb-3">
+                <div class="d-flex align-items-center">
+                    {% for i in "x"|rjust:"5" %}
+                        {% if forloop.counter <= product.rating %}
+                        <i class="fas fa-star text-warning"></i>
+                        {% else %}
+                        <i class="far fa-star text-warning"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span class="ms-2">({{ product.reviews_count }} avis)</span>
+                </div>
+            </div>
+
+            <!-- Prix -->
+            <div class="mb-4">
+                <h3 class="text-primary">
+                    {{ product.price }}gnf
+                    {% if product.old_price %}
+                    <span class="text-muted text-decoration-line-through ms-2" style="font-size: 0.8em;">{{ product.old_price }}€</span>
+                    {% endif %}
+                </h3>
+            </div>
+
+            <!-- Description -->
+            <p class="text-muted mb-4">{{ product.description }}</p>
+
+            <!-- Stock -->
+            <div class="alert alert-info mb-4">
+                <strong>Disponibilité:</strong>
+                {% if product.stock_status == 'in_stock' %}
+                    <span class="badge bg-success">En stock ({{ product.quantity }} unités)</span>
+                {% elif product.stock_status == 'low_stock' %}
+                    <span class="badge bg-warning text-dark">Stock faible ({{ product.quantity }} unités)</span>
+                {% else %}
+                    <span class="badge bg-danger">Rupture de stock</span>
+                {% endif %}
+            </div>
+
+            <!-- Ajouter au panier -->
+            {% if product.stock_status != 'out_of_stock' %}
+            <form method="POST" action="{% url 'ecom:add-to-cart' product.id %}" class="mb-4">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-auto">
+                        <label for="quantity" class="col-form-label">Quantité:</label>
+                    </div>
+                    <div class="col-auto">
+                        <input type="number" name="quantity" id="quantity" class="form-control" value="1" min="1" max="{{ product.quantity }}">
+                    </div>
+                </div>
+                <div class="d-grid gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-shopping-cart"></i> Ajouter au panier
+                    </button>
+                </div>
+            </form>
+            {% else %}
+            <div class="alert alert-danger mb-4">
+                <strong>Désolé!</strong> Ce produit est actuellement rupture de stock.
+            </div>
+            {% endif %}
+
+            <!-- Wishlist -->
+            <div class="mb-4">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'ecom:add-to-wishlist' product.id %}" class="btn btn-outline-danger">
+                        <i class="fas fa-heart"></i> Ajouter à la wishlist
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}?next={% url 'ecom:product-detail' product.slug %}" class="btn btn-outline-danger">
+                        <i class="fas fa-heart"></i> Ajouter à la wishlist
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Catégorie -->
+            <div class="mb-4 pb-4 border-bottom">
+                <strong>Catégorie:</strong> 
+                <a href="{% url 'ecom:category-products' product.category.slug %}">{{ product.category.name }}</a>
+            </div>
+
+            <!-- Avantages -->
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <i class="fas fa-truck text-primary mb-2" style="font-size: 1.5em;"></i>
+                    <p class="small">Livraison rapide</p>
+                </div>
+                <div class="col-md-4">
+                    <i class="fas fa-shield-alt text-primary mb-2" style="font-size: 1.5em;"></i>
+                    <p class="small">Paiement sécurisé</p>
+                </div>
+                <div class="col-md-4">
+                    <i class="fas fa-undo text-primary mb-2" style="font-size: 1.5em;"></i>
+                    <p class="small">Retours faciles</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produits connexes -->
+    {% if related_products %}
+    <section class="mt-5 pt-4 border-top">
+        <h3 class="mb-4">Produits connexes</h3>
+        <div class="row">
+            {% for related_product in related_products %}
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card h-100 product-card">
+                    {% if related_product.image %}
+                        <img src="{{ related_product.image.url }}" class="card-img-top" alt="{{ related_product.name }}">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-image text-secondary" style="font-size: 48px;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ related_product.name|truncatewords:5 }}</h5>
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <span class="ms-1">{{ related_product.rating }}</span>
+                        </div>
+                        <h6 class="text-primary fw-bold">{{ related_product.price }}gnf</h6>
+                    </div>
+                    <a href="{% url 'ecom:product-detail' related_product.slug %}" class="stretched-link"></a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Avis -->
+    <section class="mt-5 pt-4 border-top">
+        <h3 class="mb-4">Avis clients</h3>
+        
+        {% if request.user.is_authenticated %}
+        <div class="card mb-4">
+            <div class="card-header">Laisser un avis</div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'ecom:add-review' product.id %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Note*</label>
+                        <div>
+                            {% for i in "12345" %}
+                            <input type="radio" name="rating" value="{{ i }}" id="rating{{ i }}" required>
+                            <label for="rating{{ i }}" class="form-check-label">
+                                <i class="fas fa-star text-warning"></i>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Titre*</label>
+                        <input type="text" class="form-control" id="title" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Commentaire*</label>
+                        <textarea class="form-control" id="comment" name="comment" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Soumettre mon avis</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <a href="{% url 'ecom:login' %}">Connectez-vous</a> pour laisser un avis
+        </div>
+        {% endif %}
+
+        <!-- Liste des avis -->
+        <div class="mt-4">
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="mb-1">{{ review.title }}</h6>
+                                <p class="text-muted small mb-0">Par <strong>{{ review.user.username }}</strong> le {{ review.created_at|date:"d/m/Y" }}</p>
+                            </div>
+                            <div>
+                                {% for i in "x"|rjust:review.rating %}
+                                <i class="fas fa-star text-warning"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <p class="mb-0">{{ review.comment }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">Aucun avis pour le moment.</p>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<script>
+function changeMainImage(src) {
+    document.getElementById('mainImage').src = src;
+}
+</script>
+{% endblock %}

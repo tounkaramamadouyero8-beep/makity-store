@@ -1,0 +1,59 @@
+{% extends 'ecom/base.html' %}
+{% load static %}
+
+{% block title %}Laisser un avis - MaKity Store{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Laisser un avis pour: {{ product.name }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- Note -->
+                        <div class="mb-3">
+                            <label class="form-label">Note du produit *</label>
+                            <div class="d-flex gap-2">
+                                {% for i in "12345" %}
+                                <div>
+                                    <input type="radio" name="rating" value="{{ i }}" id="rating{{ i }}" required>
+                                    <label for="rating{{ i }}" class="form-check-label">
+                                        <i class="fas fa-star text-warning" style="font-size: 1.5em;"></i>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Titre -->
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Titre de l'avis *</label>
+                            <input type="text" class="form-control" id="title" name="title" placeholder="Ex: Excellent produit" required>
+                        </div>
+
+                        <!-- Commentaire -->
+                        <div class="mb-3">
+                            <label for="comment" class="form-label">Votre avis *</label>
+                            <textarea class="form-control" id="comment" name="comment" rows="6" placeholder="Partagez votre expérience..." required></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                Soumettre mon avis
+                            </button>
+                            <a href="{% url 'product-detail' product.slug %}" class="btn btn-outline-secondary">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

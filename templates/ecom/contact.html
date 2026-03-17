@@ -1,0 +1,110 @@
+{% extends 'ecom/base.html' %}
+{% load static %}
+
+{% block title %}Contact | MaKity Store{% endblock %}
+
+{% block content %}
+<div class="container my-5 py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 mb-5">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-dark text-white py-3">
+                    <h2 class="h4 mb-0 fw-bold"><i class="fas fa-paper-plane me-2"></i>Envoyez-nous un message</h2>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" action="{% url 'ecom:contact' %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">Nom complet</label>
+                                <input type="text" class="form-control rounded-pill px-4" name="name" placeholder="Votre nom" required>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">Email</label>
+                                <input type="email" class="form-control rounded-pill px-4" name="email" placeholder="votre@email.com" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Sujet</label>
+                            <input type="text" class="form-control rounded-pill px-4" name="subject" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Message</label>
+                            <textarea class="form-control rounded-4 px-4 py-3" name="message" rows="5" required></textarea>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold">Envoyer le message</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-10">
+            <div class="row g-4 text-center">
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-lift">
+                        <div class="card-body">
+                            <div class="icon-circle bg-light-primary mb-3 mx-auto">
+                                <i class="fas fa-phone-alt text-primary"></i>
+                            </div>
+                            <h5 class="fw-bold">Téléphone & Horaires</h5>
+                            <p class="text-primary fw-bold mb-2">{{ settings.phone }}</p>
+                            <p class="small text-muted mb-0">
+                                {{ settings.opening_hours_week }}<br>
+                                {{ settings.opening_hours_weekend }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-lift">
+                        <div class="card-body">
+                            <div class="icon-circle bg-light-success mb-3 mx-auto">
+                                <i class="fas fa-envelope text-success"></i>
+                            </div>
+                            <h5 class="fw-bold">Email</h5>
+                            <p class="text-muted">{{ settings.email }}</p>
+                            <span class="badge bg-light text-success rounded-pill px-3">Réponse sous 24h</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-lift">
+                        <div class="card-body">
+                            <div class="icon-circle bg-light-info mb-3 mx-auto">
+                                <i class="fas fa-map-marker-alt text-info"></i>
+                            </div>
+                            <h5 class="fw-bold">Adresse</h5>
+                            <p class="text-muted mb-0">{{ settings.address }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .icon-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    .bg-light-primary { background-color: #e7f1ff; }
+    .bg-light-success { background-color: #e1fcef; }
+    .bg-light-info { background-color: #e0f7fa; }
+    
+    .hover-lift { transition: transform 0.3s ease; }
+    .hover-lift:hover { transform: translateY(-10px); }
+    
+    .form-control { border: 1px solid #eee; padding: 0.8rem; }
+    .form-control:focus { box-shadow: 0 0 15px rgba(0,0,0,0.05); border-color: #000; }
+</style>
+{% endblock %}
